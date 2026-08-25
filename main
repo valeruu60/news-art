@@ -1,0 +1,277 @@
+
+#include <LiquidCrystal.h>
+#include <avr/pgmspace.h>
+
+//                   rs, enable, d4, d5, d6, d7
+LiquidCrystal one  (2,  4, A0, A1, A2, A3);   // left eye
+LiquidCrystal two  (2,  7, A0, A1, A2, A3);   // right eye
+LiquidCrystal three(2,  8, A0, A1, A2, A3);   // lower brain
+
+LiquidCrystal* screens[3] = { &one, &two, &three };
+
+const uint8_t LED_PINS[4] = {3, 5, 6, 9};
+
+const unsigned long HOLD_MS   = 500;   // seconds each headline holds
+const unsigned long BREATH_MS = 5000;   // one full fade of a light
+
+// ---- the headlines, one string at a time, all in flash ----
+const char t00[] PROGMEM = "FEB 28";
+const char b00[] PROGMEM = "the war begins";
+const char t01[] PROGMEM = "TEHRAN";
+const char b01[] PROGMEM = "supreme leader";
+const char t02[] PROGMEM = "SUCCESSION";
+const char b02[] PROGMEM = "the son takes it";
+const char t03[] PROGMEM = "THE STRAIT";
+const char b03[] PROGMEM = "hormuz narrows";
+const char t04[] PROGMEM = "OIL";
+const char b04[] PROGMEM = "the price jumps";
+const char t05[] PROGMEM = "THE REGION";
+const char b05[] PROGMEM = "all of it, now";
+const char t06[] PROGMEM = "JUNE";
+const char b06[] PROGMEM = "a ceasefire";
+const char t07[] PROGMEM = "STILL";
+const char b07[] PROGMEM = "no one calls it";
+const char t08[] PROGMEM = "TEHRAN JAN 8";
+const char b08[] PROGMEM = "the crackdown";
+const char t09[] PROGMEM = "THE COUNT";
+const char b09[] PROGMEM = "nobody agrees";
+const char t10[] PROGMEM = "GAZA";
+const char b10[] PROGMEM = "hamas disarms";
+const char t11[] PROGMEM = "GAZA";
+const char b11[] PROGMEM = "neither war nor";
+const char t12[] PROGMEM = "THE CEASEFIRE";
+const char b12[] PROGMEM = "holding, barely";
+const char t13[] PROGMEM = "RECONSTRUCTION";
+const char b13[] PROGMEM = "not yet begun";
+const char t14[] PROGMEM = "UKRAINE";
+const char b14[] PROGMEM = "talks and talks";
+const char t15[] PROGMEM = "A TRUCE";
+const char b15[] PROGMEM = "then another";
+const char t16[] PROGMEM = "CARACAS";
+const char b16[] PROGMEM = "the president";
+const char t17[] PROGMEM = "JAN 3";
+const char b17[] PROGMEM = "taken by force";
+const char t18[] PROGMEM = "THE CARIBBEAN";
+const char b18[] PROGMEM = "boats struck";
+const char t19[] PROGMEM = "VENEZUELA";
+const char b19[] PROGMEM = "1430 dead";
+const char t20[] PROGMEM = "NEW YORK";
+const char b20[] PROGMEM = "a socialist wins";
+const char t21[] PROGMEM = "MINNEAPOLIS";
+const char b21[] PROGMEM = "shot by federals";
+const char t22[] PROGMEM = "DEPORTATION";
+const char b22[] PROGMEM = "at scale now";
+const char t23[] PROGMEM = "NOVEMBER";
+const char b23[] PROGMEM = "the midterms";
+const char t24[] PROGMEM = "THE TOP ISSUE";
+const char b24[] PROGMEM = "the cost of food";
+const char t25[] PROGMEM = "BUDAPEST";
+const char b25[] PROGMEM = "orban is out";
+const char t26[] PROGMEM = "LONDON";
+const char b26[] PROGMEM = "starmer replaced";
+const char t27[] PROGMEM = "PARIS";
+const char b27[] PROGMEM = "the jewels gone";
+const char t28[] PROGMEM = "ROME";
+const char b28[] PROGMEM = "an american pope";
+const char t29[] PROGMEM = "THE IMF SAYS";
+const char b29[] PROGMEM = "three percent";
+const char t30[] PROGMEM = "DISINFLATION";
+const char b30[] PROGMEM = "it has stalled";
+const char t31[] PROGMEM = "PRICES";
+const char b31[] PROGMEM = "did not fall";
+const char t32[] PROGMEM = "TARIFFS";
+const char b32[] PROGMEM = "everyone pays";
+const char t33[] PROGMEM = "TRADE WAR";
+const char b33[] PROGMEM = "no one wins it";
+const char t34[] PROGMEM = "FISCAL SPACE";
+const char b34[] PROGMEM = "spend it anyway";
+const char t35[] PROGMEM = "THE FORECAST";
+const char b35[] PROGMEM = "flat. again.";
+const char t36[] PROGMEM = "ENERGY";
+const char b36[] PROGMEM = "importers bleed";
+const char t37[] PROGMEM = "THE MARKETS";
+const char b37[] PROGMEM = "price it all in";
+const char t38[] PROGMEM = "AI";
+const char b38[] PROGMEM = "1.5 trillion";
+const char t39[] PROGMEM = "Q1 2026";
+const char b39[] PROGMEM = "130bn on hold";
+const char t40[] PROGMEM = "DATA CENTERS";
+const char b40[] PROGMEM = "the towns say no";
+const char t41[] PROGMEM = "77 PERCENT";
+const char b41[] PROGMEM = "fear the bill";
+const char t42[] PROGMEM = "THE GRID";
+const char b42[] PROGMEM = "asked for more";
+const char t43[] PROGMEM = "ONE MAN";
+const char b43[] PROGMEM = "a trillion now";
+const char t44[] PROGMEM = "A LISTING";
+const char b44[] PROGMEM = "75 billion, june";
+const char t45[] PROGMEM = "THE CONGO";
+const char b45[] PROGMEM = "ebola again";
+const char t46[] PROGMEM = "GEN Z";
+const char b46[] PROGMEM = "the streets fill";
+const char t47[] PROGMEM = "CORRUPTION";
+const char b47[] PROGMEM = "said everywhere";
+const char t48[] PROGMEM = "THE WEATHER";
+const char b48[] PROGMEM = "records, again";
+const char t49[] PROGMEM = "AND STILL";
+const char b49[] PROGMEM = "the lights stay";
+
+const char* const TOPS[] PROGMEM = {
+  t00,
+  t01,
+  t02,
+  t03,
+  t04,
+  t05,
+  t06,
+  t07,
+  t08,
+  t09,
+  t10,
+  t11,
+  t12,
+  t13,
+  t14,
+  t15,
+  t16,
+  t17,
+  t18,
+  t19,
+  t20,
+  t21,
+  t22,
+  t23,
+  t24,
+  t25,
+  t26,
+  t27,
+  t28,
+  t29,
+  t30,
+  t31,
+  t32,
+  t33,
+  t34,
+  t35,
+  t36,
+  t37,
+  t38,
+  t39,
+  t40,
+  t41,
+  t42,
+  t43,
+  t44,
+  t45,
+  t46,
+  t47,
+  t48,
+  t49
+};
+
+const char* const BOTS[] PROGMEM = {
+  b00,
+  b01,
+  b02,
+  b03,
+  b04,
+  b05,
+  b06,
+  b07,
+  b08,
+  b09,
+  b10,
+  b11,
+  b12,
+  b13,
+  b14,
+  b15,
+  b16,
+  b17,
+  b18,
+  b19,
+  b20,
+  b21,
+  b22,
+  b23,
+  b24,
+  b25,
+  b26,
+  b27,
+  b28,
+  b29,
+  b30,
+  b31,
+  b32,
+  b33,
+  b34,
+  b35,
+  b36,
+  b37,
+  b38,
+  b39,
+  b40,
+  b41,
+  b42,
+  b43,
+  b44,
+  b45,
+  b46,
+  b47,
+  b48,
+  b49
+};
+
+const uint8_t COUNT = sizeof(TOPS) / sizeof(TOPS[0]);
+
+uint8_t cursor = 0;
+unsigned long lastChange = 0;
+
+void printFlash(LiquidCrystal &lcd, uint8_t row, const char* const* table, uint8_t i) {
+  char buf[17];
+  strncpy_P(buf, (PGM_P)pgm_read_word(&table[i]), 16);
+  buf[16] = '\0';
+  lcd.setCursor(0, row);
+  lcd.print(buf);
+}
+
+void showHeadline(LiquidCrystal &lcd, uint8_t i) {
+  lcd.clear();
+  printFlash(lcd, 0, TOPS, i);
+  printFlash(lcd, 1, BOTS, i);
+}
+
+void advance() {
+  for (uint8_t s = 0; s < 3; s++) {
+    uint8_t idx = (uint8_t)((cursor + s * (COUNT / 3)) % COUNT);
+    showHeadline(*screens[s], idx);
+  }
+}
+
+void setup() {
+  one.begin(16, 2);
+  two.begin(16, 2);
+  three.begin(16, 2);
+  delay(50);
+
+  for (uint8_t i = 0; i < 4; i++) pinMode(LED_PINS[i], OUTPUT);
+
+  advance();
+  lastChange = millis();
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  // four slow breaths, each a quarter-cycle behind the one before
+  for (uint8_t i = 0; i < 4; i++) {
+    float phase = ((float)now / BREATH_MS + i * 0.25f) * TWO_PI;
+    analogWrite(LED_PINS[i], (uint8_t)(127.5f * (1.0f + sin(phase))));
+  }
+
+  if (now - lastChange >= HOLD_MS) {
+    lastChange = now;
+    cursor = (uint8_t)((cursor + 1) % COUNT);
+    advance();
+  }
+}
